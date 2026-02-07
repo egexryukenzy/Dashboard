@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>BuildMart POS - Construction Materials</title>
+        <link rel="stylesheet" href="styles.css">
+        <link
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+            rel="stylesheet">
+    </head>
+    <body>
+        <div class="app-container">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="logo">
+                    <i class="fas fa-hard-hat"></i>
+                    <span>IngThaiHout</span>
+                </div>
+                <nav class="nav-menu">
+                    <a href="Dashboard/Index.html" class="nav-item"
+                        data-page="dashboard">
+                        <i class="fas fa-chart-pie"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="POS/POS.html" class="nav-item" data-page="pos">
+                        <i class="fas fa-cash-register"></i>
+                        <span>POS</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="inventory">
+                        <i class="fas fa-boxes"></i>
+                        <span>Inventory</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="sales">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Sales History</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="customers">
+                        <i class="fas fa-users"></i>
+                        <span>Customers</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="settings">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                </nav>
+                <div class="sidebar-footer">
+                    <div class="user-info">
+                        <div class="user-avatar">AD</div>
+                        <div class="user-details">
+                            <span class="user-name">Admin</span>
+                            <span class="user-role">Manager</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Header -->
+                <header class="header">
+                    <div class="header-left">
+                        <button class="menu-toggle" id="menuToggle">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        <h1 id="pageTitle">Point of Sale</h1>
+                    </div>
+                    <div class="header-right">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="Search products..."
+                                id="globalSearch">
+                        </div>
+                        <button class="btn-icon" id="notificationsBtn">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge">3</span>
+                        </button>
+                        <button class="btn-icon" id="fullscreenBtn">
+                            <i class="fas fa-expand"></i>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- POS Page -->
+                <div class="page active" id="posPage">
+                    <div class="pos-container">
+                        <!-- Products Section -->
+                        <div class="products-section">
+                            <div class="category-filter">
+                                <button class="category-btn active"
+                                    data-category="all">All</button>
+                                <button class="category-btn"
+                                    data-category="cement">Cement</button>
+                                <button class="category-btn"
+                                    data-category="steel">Steel</button>
+                                <button class="category-btn"
+                                    data-category="wood">Wood</button>
+                                <button class="category-btn"
+                                    data-category="tools">Tools</button>
+                                <button class="category-btn"
+                                    data-category="paint">Paint</button>
+                                <button class="category-btn"
+                                    data-category="electrical">Electrical</button>
+                                <button class="category-btn"
+                                    data-category="plumbing">Plumbing</button>
+                            </div>
+
+                            <div class="products-grid" id="productsGrid">
+                                <!-- Products will be dynamically loaded here -->
+                            </div>
+                        </div>
+
+                        <!-- Cart Section -->
+                        <div class="cart-section">
+                            <div class="cart-header">
+                                <h3><i class="fas fa-shopping-cart"></i> Current
+                                    Order</h3>
+                                <button class="btn-clear" id="clearCart">
+                                    <i class="fas fa-trash"></i> Clear
+                                </button>
+                            </div>
+
+                            <div class="cart-items" id="cartItems">
+                                <div class="empty-cart">
+                                    <i class="fas fa-cart-plus"></i>
+                                    <p>Cart is empty</p>
+                                    <span>Add products to get started</span>
+                                </div>
+                            </div>
+
+                            <div class="cart-summary">
+                                <div class="summary-row">
+                                    <span>Subtotal</span>
+                                    <span id="subtotal">$0.00</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Tax (8%)</span>
+                                    <span id="tax">$0.00</span>
+                                </div>
+                                <div class="summary-row discount-row hidden"
+                                    id="discountRow">
+                                    <span>Discount</span>
+                                    <span id="discountAmount">-$0.00</span>
+                                </div>
+                                <div class="summary-row total">
+                                    <span>Total</span>
+                                    <span id="total">$0.00</span>
+                                </div>
+                            </div>
+
+                            <div class="cart-actions">
+                                <div class="discount-section">
+                                    <input type="text" id="discountCode"
+                                        placeholder="Discount code">
+                                    <button class="btn-apply"
+                                        id="applyDiscount">Apply</button>
+                                </div>
+                                <button class="btn-checkout" id="checkoutBtn">
+                                    <i class="fas fa-credit-card"></i>
+                                    Process Payment
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inventory Page -->
+                <div class="page" id="inventoryPage">
+                    <div class="inventory-header">
+                        <button class="btn-primary" id="addProductBtn">
+                            <i class="fas fa-plus"></i> Add Product
+                        </button>
+                        <div class="inventory-stats">
+                            <div class="stat-card">
+                                <i class="fas fa-box"></i>
+                                <div>
+                                    <span class="stat-value"
+                                        id="totalProducts">0</span>
+                                    <span class="stat-label">Total
+                                        Products</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <div>
+                                    <span class="stat-value"
+                                        id="lowStock">0</span>
+                                    <span class="stat-label">Low Stock</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="inventoryTable">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Stock</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventoryTableBody">
+                                <!-- Inventory items will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Sales History Page -->
+                <div class="page" id="salesPage">
+                    <div class="sales-filters">
+                        <input type="date" id="dateFrom" class="date-input">
+                        <input type="date" id="dateTo" class="date-input">
+                        <button class="btn-primary"
+                            id="filterSales">Filter</button>
+                        <button class="btn-export" id="exportSales">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                    <div class="sales-summary-cards">
+                        <div class="summary-card">
+                            <i class="fas fa-dollar-sign"></i>
+                            <div>
+                                <span class="summary-value"
+                                    id="totalRevenue">$0.00</span>
+                                <span class="summary-label">Total Revenue</span>
+                            </div>
+                        </div>
+                        <div class="summary-card">
+                            <i class="fas fa-receipt"></i>
+                            <div>
+                                <span class="summary-value"
+                                    id="totalOrders">0</span>
+                                <span class="summary-label">Total Orders</span>
+                            </div>
+                        </div>
+                        <div class="summary-card">
+                            <i class="fas fa-shopping-bag"></i>
+                            <div>
+                                <span class="summary-value"
+                                    id="avgOrder">$0.00</span>
+                                <span class="summary-label">Avg Order</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="salesTable">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Date</th>
+                                    <th>Customer</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Payment</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="salesTableBody">
+                                <!-- Sales will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Customers Page -->
+                <div class="page" id="customersPage">
+                    <div class="customers-header">
+                        <button class="btn-primary" id="addCustomerBtn">
+                            <i class="fas fa-plus"></i> Add Customer
+                        </button>
+                        <div class="search-customers">
+                            <input type="text" placeholder="Search customers..."
+                                id="customerSearch">
+                        </div>
+                    </div>
+                    <div class="customers-grid" id="customersGrid">
+                        <!-- Customers will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Settings Page -->
+                <div class="page" id="settingsPage">
+                    <div class="settings-container">
+                        <div class="settings-section">
+                            <h3>Store Information</h3>
+                            <div class="form-group">
+                                <label>Store Name</label>
+                                <input type="text"
+                                    value="BuildMart Construction Supplies"
+                                    id="storeName">
+                            </div>
+                            <div class="form-group">
+                                <label>Address</label>
+                                <textarea
+                                    id="storeAddress">123 Builder Ave, Construction City, CC 12345</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Phone</label>
+                                <input type="text" value="(555) 123-4567"
+                                    id="storePhone">
+                            </div>
+                            <div class="form-group">
+                                <label>Tax Rate (%)</label>
+                                <input type="number" value="8" id="taxRate">
+                            </div>
+                            <button class="btn-save" id="saveSettings">Save
+                                Changes</button>
+                        </div>
+
+                        <div class="settings-section">
+                            <h3>Receipt Settings</h3>
+                            <div class="form-group">
+                                <label>Receipt Header</label>
+                                <input type="text"
+                                    value="Thank you for your business!"
+                                    id="receiptHeader">
+                            </div>
+                            <div class="form-group">
+                                <label>Receipt Footer</label>
+                                <input type="text"
+                                    value="Returns accepted within 30 days with receipt"
+                                    id="receiptFooter">
+                            </div>
+                            <div class="toggle-group">
+                                <label class="toggle">
+                                    <input type="checkbox" checked
+                                        id="printLogo">
+                                    <span class="toggle-slider"></span>
+                                    Print Logo
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Payment Modal -->
+        <div class="modal" id="paymentModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Process Payment</h3>
+                    <button class="btn-close" id="closePayment">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="payment-summary">
+                        <div class="payment-amount">
+                            <span>Amount Due</span>
+                            <h2 id="paymentAmount">$0.00</h2>
+                        </div>
+                    </div>
+
+                    <div class="payment-methods">
+                        <button class="payment-method active"
+                            data-method="cash">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <span>Cash</span>
+                        </button>
+                        <button class="payment-method" data-method="card">
+                            <i class="fas fa-credit-card"></i>
+                            <span>Card</span>
+                        </button>
+                        <button class="payment-method" data-method="check">
+                            <i class="fas fa-money-check"></i>
+                            <span>Check</span>
+                        </button>
+                    </div>
+
+                    <div class="payment-details" id="cashPayment">
+                        <div class="form-group">
+                            <label>Cash Received</label>
+                            <input type="number" id="cashReceived" step="0.01"
+                                placeholder="0.00">
+                        </div>
+                        <div class="change-display" id="changeDisplay">
+                            <span>Change</span>
+                            <span id="changeAmount">$0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="payment-details hidden" id="cardPayment">
+                        <div class="form-group">
+                            <label>Card Number</label>
+                            <input type="text" placeholder="**** **** **** ****"
+                                maxlength="19" id="cardNumber">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Expiry</label>
+                                <input type="text" placeholder="MM/YY"
+                                    maxlength="5" id="cardExpiry">
+                            </div>
+                            <div class="form-group">
+                                <label>CVV</label>
+                                <input type="text" placeholder="***"
+                                    maxlength="3" id="cardCvv">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="customer-select">
+                        <label>Customer (Optional)</label>
+                        <select id="customerSelect">
+                            <option value>Walk-in Customer</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary"
+                        id="cancelPayment">Cancel</button>
+                    <button class="btn-primary" id="completePayment">Complete
+                        Payment</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Product Modal -->
+        <div class="modal" id="productModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="productModalTitle">Add Product</h3>
+                    <button class="btn-close"
+                        id="closeProductModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Product Name</label>
+                        <input type="text" id="productName" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select id="productCategory">
+                                <option value="cement">Cement</option>
+                                <option value="steel">Steel</option>
+                                <option value="wood">Wood</option>
+                                <option value="tools">Tools</option>
+                                <option value="paint">Paint</option>
+                                <option value="electrical">Electrical</option>
+                                <option value="plumbing">Plumbing</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Unit</label>
+                            <select id="productUnit">
+                                <option value="bag">Bag</option>
+                                <option value="piece">Piece</option>
+                                <option value="kg">Kg</option>
+                                <option value="meter">Meter</option>
+                                <option value="gallon">Gallon</option>
+                                <option value="box">Box</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Price</label>
+                            <input type="number" id="productPrice" step="0.01"
+                                required>
+                        </div>
+                        <div class="form-group">
+                            <label>Stock Quantity</label>
+                            <input type="number" id="productStock" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="productDescription" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Product Image</label>
+                        <div class="image-upload">
+                            <input type="file" id="productImage"
+                                accept="image/*">
+                            <div class="upload-preview" id="imagePreview">
+                                <i class="fas fa-image"></i>
+                                <span>Click to upload image</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary"
+                        id="cancelProduct">Cancel</button>
+                    <button class="btn-primary" id="saveProduct">Save
+                        Product</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Receipt Modal -->
+        <div class="modal receipt-modal" id="receiptModal">
+            <div class="modal-content receipt-content">
+                <div class="receipt" id="receipt">
+                    <div class="receipt-header">
+                        <h2 id="receiptStoreName">BuildMart</h2>
+                        <p id="receiptStoreAddress">123 Builder Ave</p>
+                        <p id="receiptStorePhone">(555) 123-4567</p>
+                    </div>
+                    <div class="receipt-info">
+                        <p>Order #: <span id="receiptOrderId">#0001</span></p>
+                        <p>Date: <span id="receiptDate">2024-01-30</span></p>
+                        <p>Cashier: <span>Admin</span></p>
+                    </div>
+                    <div class="receipt-items" id="receiptItems">
+                        <!-- Items will be inserted here -->
+                    </div>
+                    <div class="receipt-totals">
+                        <div class="receipt-line">
+                            <span>Subtotal</span>
+                            <span id="receiptSubtotal">$0.00</span>
+                        </div>
+                        <div class="receipt-line">
+                            <span>Tax</span>
+                            <span id="receiptTax">$0.00</span>
+                        </div>
+                        <div class="receipt-line total">
+                            <span>Total</span>
+                            <span id="receiptTotal">$0.00</span>
+                        </div>
+                    </div>
+                    <div class="receipt-payment">
+                        <p>Payment Method: <span
+                                id="receiptPaymentMethod">Cash</span></p>
+                        <p id="receiptChangeLine">Change: <span
+                                id="receiptChange">$0.00</span></p>
+                    </div>
+                    <div class="receipt-footer">
+                        <p id="receiptFooter">Thank you for your business!</p>
+                    </div>
+                </div>
+                <div class="receipt-actions">
+                    <button class="btn-secondary"
+                        id="closeReceipt">Close</button>
+                    <button class="btn-primary" id="printReceipt">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div class="toast" id="toast">
+            <i class="fas fa-check-circle"></i>
+            <span id="toastMessage">Operation successful</span>
+        </div>
+
+        <script src="app.js"></script>
+    </body>
+</html>

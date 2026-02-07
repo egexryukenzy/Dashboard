@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuildMart Dashboard - Construction Materials POS</title>
+    <link rel="stylesheet" href="dashboard-styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-hard-hat"></i>
+                <span>IngThaiHout</span>
+            </div>
+            <a href="Dashboard/Index.html" class="nav-item" data-page="dashboard">
+    <i class="fas fa-chart-pie"></i>
+    <span>Dashboard</span>
+</a>
+<a href="POS/POS.html" class="nav-item" data-page="pos">
+    <i class="fas fa-cash-register"></i>
+    <span>POS</span>
+</a>
+                <a href="#" class="nav-item" data-page="inventory">
+                    <i class="fas fa-boxes"></i>
+                    <span>Inventory</span>
+                </a>
+                <a href="#" class="nav-item" data-page="sales">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Sales History</span>
+                </a>
+                <a href="#" class="nav-item" data-page="customers">
+                    <i class="fas fa-users"></i>
+                    <span>Customers</span>
+                </a>
+                <a href="#" class="nav-item" data-page="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">AD</div>
+                    <div class="user-details">
+                        <span class="user-name">Admin</span>
+                        <span class="user-role">Manager</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1>Dashboard Overview</h1>
+                </div>
+                <div class="header-right">
+                    <div class="date-range">
+                        <button class="btn-date active" data-range="today">Today</button>
+                        <button class="btn-date" data-range="week">This Week</button>
+                        <button class="btn-date" data-range="month">This Month</button>
+                        <button class="btn-date" data-range="year">This Year</button>
+                    </div>
+                    <button class="btn-icon" id="notificationsBtn">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge">3</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-container">
+                <!-- KPI Cards -->
+                <div class="kpi-grid">
+                    <div class="kpi-card primary">
+                        <div class="kpi-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <span class="kpi-label">Total Revenue</span>
+                            <span class="kpi-value" id="totalRevenue">$0.00</span>
+                            <span class="kpi-change positive">
+                                <i class="fas fa-arrow-up"></i> 12.5% vs last period
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card success">
+                        <div class="kpi-icon">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <span class="kpi-label">Total Orders</span>
+                            <span class="kpi-value" id="totalOrders">0</span>
+                            <span class="kpi-change positive">
+                                <i class="fas fa-arrow-up"></i> 8.2% vs last period
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card warning">
+                        <div class="kpi-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <span class="kpi-label">New Customers</span>
+                            <span class="kpi-value" id="newCustomers">0</span>
+                            <span class="kpi-change negative">
+                                <i class="fas fa-arrow-down"></i> 3.1% vs last period
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card danger">
+                        <div class="kpi-icon">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <span class="kpi-label">Low Stock Items</span>
+                            <span class="kpi-value" id="lowStockItems">0</span>
+                            <span class="kpi-change neutral">
+                                <i class="fas fa-exclamation-triangle"></i> Needs attention
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="charts-row">
+                    <div class="chart-card large">
+                        <div class="chart-header">
+                            <h3>Sales Overview</h3>
+                            <div class="chart-actions">
+                                <button class="btn-chart-action active" data-chart="revenue">Revenue</button>
+                                <button class="btn-chart-action" data-chart="orders">Orders</button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="salesChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Sales by Category</h3>
+                        </div>
+                        <div class="chart-container doughnut">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                        <div class="chart-legend" id="categoryLegend"></div>
+                    </div>
+                </div>
+
+                <!-- Second Row -->
+                <div class="dashboard-row">
+                    <!-- Top Products -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>Top Selling Products</h3>
+                            <button class="btn-view-all">View All</button>
+                        </div>
+                        <div class="top-products-list" id="topProductsList">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+
+                    <!-- Recent Transactions -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>Recent Transactions</h3>
+                            <button class="btn-view-all">View All</button>
+                        </div>
+                        <div class="transactions-list" id="recentTransactions">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+
+                    <!-- Inventory Status -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>Inventory Status</h3>
+                            <button class="btn-view-all">Manage</button>
+                        </div>
+                        <div class="inventory-status" id="inventoryStatus">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Third Row - Analytics -->
+                <div class="dashboard-row">
+                    <div class="chart-card medium">
+                        <div class="chart-header">
+                            <h3>Payment Methods Distribution</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="paymentChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card medium">
+                        <div class="chart-header">
+                            <h3>Hourly Sales Heatmap</h3>
+                        </div>
+                        <div class="heatmap-container" id="salesHeatmap">
+                            <!-- Heatmap generated here -->
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card stats">
+                        <div class="card-header">
+                            <h3>Quick Stats</h3>
+                        </div>
+                        <div class="quick-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">Avg Order Value</span>
+                                <span class="stat-value" id="avgOrderValue">$0.00</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Conversion Rate</span>
+                                <span class="stat-value">94.2%</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Items per Order</span>
+                                <span class="stat-value" id="itemsPerOrder">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Return Rate</span>
+                                <span class="stat-value">2.1%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Row - Alerts & Activity -->
+                <div class="dashboard-row">
+                    <div class="dashboard-card alerts">
+                        <div class="card-header">
+                            <h3><i class="fas fa-bell"></i> Alerts & Notifications</h3>
+                        </div>
+                        <div class="alerts-list" id="alertsList">
+                            <div class="alert-item urgent">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <div class="alert-content">
+                                    <span class="alert-title">Low Stock Alert</span>
+                                    <span class="alert-desc">Steel Rebar #4 is running low (5 units remaining)</span>
+                                    <span class="alert-time">2 hours ago</span>
+                                </div>
+                            </div>
+                            <div class="alert-item warning">
+                                <i class="fas fa-clock"></i>
+                                <div class="alert-content">
+                                    <span class="alert-title">Pending Order</span>
+                                    <span class="alert-desc">Order #0042 awaiting payment confirmation</span>
+                                    <span class="alert-time">5 hours ago</span>
+                                </div>
+                            </div>
+                            <div class="alert-item info">
+                                <i class="fas fa-info-circle"></i>
+                                <div class="alert-content">
+                                    <span class="alert-title">New Customer</span>
+                                    <span class="alert-desc">Metro Builders registered as new customer</span>
+                                    <span class="alert-time">1 day ago</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card activity">
+                        <div class="card-header">
+                            <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                        </div>
+                        <div class="activity-timeline" id="activityTimeline">
+                            <!-- Timeline items -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Operation successful</span>
+    </div>
+
+    <script src="dashboard-app.js"></script>
+</body>
+</html>

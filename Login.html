@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuildMart POS - Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            overflow: hidden;
+        }
+        
+        .login-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-bg::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: url('data:image/svg+xml,<svg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><g fill="%23ffffff" fill-opacity="0.05"><path d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/></g></g></svg>');
+            animation: slide 20s linear infinite;
+        }
+        
+        @keyframes slide {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-50px, -50px); }
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .input-group {
+            position: relative;
+            transition: all 0.3s;
+        }
+        
+        .input-field {
+            transition: all 0.3s;
+            border: 2px solid #e5e7eb;
+        }
+        
+        .input-field:focus {
+            border-color: #3B82F6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            transition: all 0.3s;
+        }
+        
+        .input-field:focus + .input-icon {
+            color: #3B82F6;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.4);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .role-card {
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+        
+        .role-card:hover {
+            border-color: #3B82F6;
+            background: rgba(59, 130, 246, 0.05);
+        }
+        
+        .role-card.selected {
+            border-color: #3B82F6;
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        .fingerprint-scan {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .fingerprint-scan:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.3);
+        }
+        
+        .fingerprint-scan.scanning {
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
+            50% { box-shadow: 0 0 0 20px rgba(59, 130, 246, 0); }
+        }
+        
+        .slide-up {
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .shake {
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .password-strength {
+            height: 4px;
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+        
+        .strength-weak { background: #ef4444; width: 33%; }
+        .strength-medium { background: #f59e0b; width: 66%; }
+        .strength-strong { background: #10b981; width: 100%; }
+        
+        .tab-indicator {
+            position: absolute;
+            bottom: 0;
+            height: 3px;
+            background: #3B82F6;
+            transition: all 0.3s;
+            border-radius: 3px 3px 0 0;
+        }
+        
+        .loading-spinner {
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid #3B82F6;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            color: white;
+            font-weight: 500;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .toast.show {
+            transform: translateX(0);
+        }
+        
+        .toast.success { background: #10b981; }
+        .toast.error { background: #ef4444; }
+        .toast.info { background: #3B82F6; }
+    </style>
+</head>
+<body class="login-bg min-h-screen flex items-center justify-center p-4">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-message">Message</span>
+    </div>
+
+    <!-- Main Login Container -->
+    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+        
+        <!-- Left Side - Branding & Info -->
+        <div class="text-white space-y-8 hidden lg:block slide-up">
+            <div class="flex items-center gap-4 mb-8">
+                <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-blue-600 text-3xl shadow-2xl">
+                    <i class="fas fa-hard-hat"></i>
+                </div>
+                <div>
+                    <h1 class="text-4xl font-bold">BuildMart</h1>
+                    <p class="text-blue-100 text-lg">Construction Materials POS</p>
+                </div>
+            </div>
+            
+            <div class="space-y-6">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-white bg-opacity-20 flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-boxes text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold mb-1">Inventory Management</h3>
+                        <p class="text-blue-100 text-sm leading-relaxed">Track cement, steel, lumber and all construction materials in real-time with automated low-stock alerts.</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-white bg-opacity-20 flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-cash-register text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold mb-1">Quick Checkout</h3>
+                        <p class="text-blue-100 text-sm leading-relaxed">Process sales fast with barcode scanning, bulk pricing, and multiple payment methods.</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-white bg-opacity-20 flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-chart-line text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold mb-1">Business Analytics</h3>
+                        <p class="text-blue-100 text-sm leading-relaxed">Comprehensive reports on sales trends, top products, and contractor purchasing patterns.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="pt-8 border-t border-white border-opacity-20">
+                <div class="flex items-center gap-4 text-sm text-blue-100">
+                    <span><i class="fas fa-shield-alt mr-2"></i>Secure & Encrypted</span>
+                    <span><i class="fas fa-clock mr-2"></i>24/7 Support</span>
+                    <span><i class="fas fa-sync mr-2"></i>Auto Backup</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side - Login Forms -->
+        <div class="glass-card rounded-3xl p-8 slide-up" style="animation-delay: 0.1s;">
+            
+            <!-- Mobile Logo (visible only on mobile) -->
+            <div class="lg:hidden text-center mb-8">
+                <div class="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center text-white text-3xl mx-auto mb-4 shadow-xl">
+                    <i class="fas fa-hard-hat"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-800">BuildMart POS</h1>
+                <p class="text-gray-500">Construction Materials Management</p>
+            </div>
+
+            <!-- Login Tabs -->
+            <div class="relative flex border-b border-gray-200 mb-8">
+                <button onclick="switchLoginTab('password')" id="tab-password" class="flex-1 pb-4 text-center font-medium text-blue-600 transition-colors">
+                    <i class="fas fa-lock mr-2"></i>Password
+                </button>
+                <button onclick="switchLoginTab('pin')" id="tab-pin" class="flex-1 pb-4 text-center font-medium text-gray-500 hover:text-gray-700 transition-colors">
+                    <i class="fas fa-th mr-2"></i>PIN Code
+                </button>
+                <button onclick="switchLoginTab('biometric')" id="tab-biometric" class="flex-1 pb-4 text-center font-medium text-gray-500 hover:text-gray-700 transition-colors">
+                    <i class="fas fa-fingerprint mr-2"></i>Biometric
+                </button>
+                <div class="tab-indicator" id="tab-indicator" style="left: 0; width: 33.33%;"></div>
+            </div>
+
+            <!-- Password Login Form -->
+            <div id="form-password" class="space-y-6">
+                <div class="text-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Welcome Back</h2>
+                    <p class="text-gray-500 text-sm mt-1">Sign in to access your dashboard</p>
+                </div>
+
+                <!-- Role Selection -->
+                <div class="grid grid-cols-3 gap-3 mb-6">
+                    <div class="role-card selected rounded-xl p-4 text-center" onclick="selectRole('admin', this)">
+                        <i class="fas fa-user-shield text-2xl text-blue-600 mb-2"></i>
+                        <p class="text-sm font-medium text-gray-700">Admin</p>
+                    </div>
+                    <div class="role-card rounded-xl p-4 text-center" onclick="selectRole('manager', this)">
+                        <i class="fas fa-user-tie text-2xl text-gray-400 mb-2"></i>
+                        <p class="text-sm font-medium text-gray-700">Manager</p>
+                    </div>
+                    <div class="role-card rounded-xl p-4 text-center" onclick="selectRole('cashier', this)">
+                        <i class="fas fa-cash-register text-2xl text-gray-400 mb-2"></i>
+                        <p class="text-sm font-medium text-gray-700">Cashier</p>
+                    </div>
+                </div>
+
+                <!-- Email Input -->
+                <div class="input-group">
+                    <input type="email" id="email" class="input-field w-full pl-12 pr-4 py-4 rounded-xl bg-gray-50 focus:bg-white outline-none text-gray-800" 
+                           placeholder="Enter your email" value="admin@buildmart.com">
+                    <i class="fas fa-envelope input-icon"></i>
+                </div>
+
+                <!-- Password Input -->
+                <div class="input-group">
+                    <input type="password" id="password" class="input-field w-full pl-12 pr-12 py-4 rounded-xl bg-gray-50 focus:bg-white outline-none text-gray-800" 
+                           placeholder="Enter your password" value="password123">
+                    <i class="fas fa-lock input-icon"></i>
+                    <button onclick="togglePassword()" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors">
+                        <i class="fas fa-eye" id="eye-icon"></i>
+                    </button>
+                </div>
+                
+                <!-- Password Strength (hidden by default) -->
+                <div id="password-strength" class="hidden">
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-gray-500">Password Strength</span>
+                        <span class="text-gray-500" id="strength-text">Weak</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-1">
+                        <div class="password-strength strength-weak" id="strength-bar"></div>
+                    </div>
+                </div>
+
+                <!-- Remember & Forgot -->
+                <div class="flex items-center justify-between text-sm">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" checked>
+                        <span class="text-gray-600">Remember me</span>
+                    </label>
+                    <a href="#" onclick="showForgotPassword()" class="text-blue-600 hover:text-blue-800 font-medium">Forgot password?</a>
+                </div>
+
+                <!-- Login Button -->
+                <button onclick="login()" id="login-btn" class="btn-primary w-full py-4 rounded-xl text-white font-semibold text-lg flex items-center justify-center gap-2">
+                    <span>Sign In</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+
+                <!-- Quick Login for Demo -->
+                <div class="pt-4 border-t border-gray-200">
+                    <p class="text-xs text-gray-500 text-center mb-3">Quick Demo Login</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="quickLogin('admin')" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-xs font-medium text-gray-700 transition-colors">
+                            Admin
+                        </button>
+                        <button onclick="quickLogin('manager')" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-xs font-medium text-gray-700 transition-colors">
+                            Manager
+                        </button>
+                        <button onclick="quickLogin('cashier')" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-xs font-medium text-gray-700 transition-colors">
+                            Cashier
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PIN Login Form -->
+            <div id="form-pin" class="hidden space-y-6">
+                <div class="text-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Enter PIN</h2>
+                    <p class="text-gray-500 text-sm mt-1">Quick access for authorized staff</p>
+                </div>
+
+                <!-- PIN Display -->
+                <div class="flex justify-center gap-3 mb-8">
+                    <div class="pin-dot w-4 h-4 rounded-full bg-gray-300 transition-all" id="pin-1"></div>
+                    <div class="pin-dot w-4 h-4 rounded-full bg-gray-300 transition-all" id="pin-2"></div>
+                    <div class="pin-dot w-4 h-4 rounded-full bg-gray-300 transition-all" id="pin-3"></div>
+                    <div class="pin-dot w-4 h-4 rounded-full bg-gray-300 transition-all" id="pin-4"></div>
+                    <div class="pin-dot w-4 h-4 rounded-full bg-gray-300 transition-all" id="pin-5"></div>
+                    <div class="pin-dot w-4 h-4 rounded-full bg-gray-300 transition-all" id="pin-6"></div>
+                </div>
+
+                <!-- PIN Keypad -->
+                <div class="grid grid-cols-3 gap-3 max-w-xs mx-auto">
+                    <button onclick="enterPin(1)" class="h-16 rounded-2xl bg-gray-100 hover:bg-gray-200 text-2xl font-semibold text-gray-800 transition-all active:scale-95">1</button>
+                    <button onclick="enterPin(2)" class="h-16 rounded-2xl bg-gray-100 hover:bg-gray-200 text-2xl font-semibold text-gray-800 transition-all active:scale-95">2</button>
+                    <button onclick="enterPin(3)" class="h-16 rounded-2xl bg-gray-100 hover:bg-gray-200 text-2xl font-semibold text-gray-800 transition-all active:scale-95">3</button>
+                    <button onclick="enterPin(4)" class="h-16 rounded-2xl bg-gray-100 hover:bg-gray-200 text-2xl font-semibold text-gray-800 transition-all active:scale-95">4</button>
+                    <button onclick="enterPin(5)" class="h-16 rounded-2xl bg-gray-100 hover:bg-gray-200 text-2xl font-semibold text-gray-800 transition-all active:scale-95">5</button>
+                    <button onclick="enterPin(6)" class="h-16 rounded-2xl bg-gray-100 hover:bg-gray-200 text-2xl font-semibold text-gray-800 transition-all active:scale-95">6</button>
+                    <button onclick="enterPin(7)" class="h-16 rounded-2xl bg-gray-100 hover:bg-gray-200 text-2xl font-semibold text-gray-800 transition-all active:scale-95">7</button>
+                    <button onclick="enterPin(8)" class="h-16 rounded-2xl bg-gray-100 hover:bg-gray-200 text-2xl font-semibold text-gray-800 transition-all active:scale-95">8</button>
+                    <button onclick="enterPin(9)" class="h-16 rounded-2xl bg-gray-100 hover:bg-gray-200 text-2xl font-semibold text-gray-800 transition-all active:scale-95">9</button>
+                    <button onclick="clearPin()" class="h-16 rounded-2xl bg-red-100 hover:bg-red-200 text-red-600 transition-all active:scale-95">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <button onclick="enterPin(0)" class="h-16 rounded-2xl bg-gray-100 hover:bg-gray-200 text-2xl font-semibold text-gray-800 transition-all active:scale-95">0</button>
+                    <button onclick="backspacePin()" class="h-16 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-600 transition-all active:scale-95">
+                        <i class="fas fa-backspace"></i>
+                    </button>
+                </div>
+
+                <input type="hidden" id="pin-input" maxlength="6">
+            </div>
+
+            <!-- Biometric Login Form -->
+            <div id="form-biometric" class="hidden space-y-6">
+                <div class="text-center">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Biometric Login</h2>
+                    <p class="text-gray-500 text-sm">Touch the sensor to verify identity</p>
+                </div>
+
+                <div class="flex justify-center py-8">
+                    <div class="fingerprint-scan" id="fingerprint-btn" onclick="scanFingerprint()">
+                        <i class="fas fa-fingerprint text-4xl text-gray-400" id="fingerprint-icon"></i>
+                    </div>
+                </div>
+
+                <div class="text-center space-y-4">
+                    <p class="text-sm text-gray-500">Place your registered finger on the scanner</p>
+                    <div class="flex items-center justify-center gap-4 text-xs text-gray-400">
+                        <span class="flex items-center gap-1"><i class="fas fa-check-circle text-green-500"></i> Secure</span>
+                        <span class="flex items-center gap-1"><i class="fas fa-bolt text-yellow-500"></i> Fast</span>
+                        <span class="flex items-center gap-1"><i class="fas fa-shield-alt text-blue-500"></i> Encrypted</span>
+                    </div>
+                </div>
+
+                <div class="pt-6 border-t border-gray-200">
+                    <p class="text-xs text-gray-500 text-center mb-3">Or select user</p>
+                    <div class="space-y-2">
+                        <button onclick="selectBiometricUser('John Doe')" class="w-full flex items-center gap-3 p-3 rounded-xl border border-gray-200 hover:border-blue-500 hover:bg-blue-50 transition-all">
+                            <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold">JD</div>
+                            <div class="text-left flex-1">
+                                <p class="font-semibold text-gray-800 text-sm">John Doe</p>
+                                <p class="text-xs text-gray-500">Store Manager</p>
+                            </div>
+                            <i class="fas fa-fingerprint text-gray-400"></i>
+                        </button>
+                        <button onclick="selectBiometricUser('Sarah Smith')" class="w-full flex items-center gap-3 p-3 rounded-xl border border-gray-200 hover:border-blue-500 hover:bg-blue-50 transition-all">
+                            <div class="w-10 h-10 rounded-full bg-purple-600 flex items-center justify-center text-white font-bold">SS</div>
+                            <div class="text-left flex-1">
+                                <p class="font-semibold text-gray-800 text-sm">Sarah Smith</p>
+                                <p class="text-xs text-gray-500">Head Cashier</p>
+                            </div>
+                            <i class="fas fa-fingerprint text-gray-400"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="mt-8 pt-6 border-t border-gray-200 text-center">
+                <p class="text-xs text-gray-400">
+                    © 2024 BuildMart POS System. All rights reserved.<br>
+                    Version 2.4.1 | <a href="#" class="text-blue-600 hover:underline">Privacy Policy</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgot-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full transform scale-95 opacity-0 transition-all" id="forgot-content">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-2xl mx-auto mb-4">
+                    <i class="fas fa-key"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-800">Reset Password</h3>
+                <p class="text-gray-500 text-sm mt-2">Enter your email to receive reset instructions</p>
+            </div>
+            
+            <div class="space-y-4">
+                <input type="email" placeholder="Enter your email" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 outline-none">
+                <button onclick="sendResetLink()" class="w-full py-3 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition-colors">
+                    Send Reset Link
+                </button>
+                <button onclick="closeForgotPassword()" class="w-full py-3 border border-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-colors">
+                    Back to Login
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentRole = 'admin';
+        let pinValue = '';
+        let currentTab = 'password';
+
+        // Demo credentials
+        const credentials = {
+            admin: { email: 'admin@buildmart.com', password: 'admin123', name: 'Admin User', role: 'Administrator' },
+            manager: { email: 'manager@buildmart.com', password: 'manager123', name: 'John Doe', role: 'Store Manager' },
+            cashier: { email: 'cashier@buildmart.com', password: 'cashier123', name: 'Sarah Smith', role: 'Cashier' }
+        };
+
+        function switchLoginTab(tab) {
+            currentTab = tab;
+            
+            // Update buttons
+            document.querySelectorAll('[id^="tab-"]').forEach(btn => {
+                btn.classList.remove('text-blue-600');
+                btn.classList.add('text-gray-500');
+            });
+            document.getElementById(`tab-${tab}`).classList.remove('text-gray-500');
+            document.getElementById(`tab-${tab}`).classList.add('text-blue-600');
+            
+            // Update indicator
+            const positions = { 'password': '0%', 'pin': '33.33%', 'biometric': '66.66%' };
+            document.getElementById('tab-indicator').style.left = positions[tab];
+            
+            // Show/hide forms
+            document.querySelectorAll('[id^="form-"]').forEach(form => form.classList.add('hidden'));
+            document.getElementById(`form-${tab}`).classList.remove('hidden');
+            document.getElementById(`form-${tab}`).classList.add('slide-up');
+        }
+
+        function selectRole(role, element) {
+            currentRole = role;
+            
+            // Update visual selection
+            document.querySelectorAll('.role-card').forEach(card => {
+                card.classList.remove('selected');
+                card.querySelector('i').classList.remove('text-blue-600');
+                card.querySelector('i').classList.add('text-gray-400');
+            });
+            
+            element.classList.add('selected');
+            element.querySelector('i').classList.remove('text-gray-400');
+            element.querySelector('i').classList.add('text-blue-600');
+            
+            // Update email placeholder based on role
+            const emailMap = {
+                'admin': 'admin@buildmart.com',
+                'manager': 'manager@buildmart.com',
+                'cashier': 'cashier@buildmart.com'
+            };
+            document.getElementById('email').value = emailMap[role];
+        }
+
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eye-icon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.classList.remove('fa-eye');
+                eyeIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.classList.remove('fa-eye-slash');
+                eyeIcon.classList.add('fa-eye');
+            }
+        }
+
+        function checkPasswordStrength(password) {
+            const strengthBar = document.getElementById('strength-bar');
+            const strengthText = document.getElementById('strength-text');
+            const strengthDiv = document.getElementById('password-strength');
+            
+            if (password.length === 0) {
+                strengthDiv.classList.add('hidden');
+                return;
+            }
+            
+            strengthDiv.classList.remove('hidden');
+            
+            let strength = 0;
+            if (password.length > 6) strength++;
+            if (password.length > 10) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+            
+            strengthBar.className = 'password-strength';
+            
+            if (strength <= 2) {
+                strengthBar.classList.add('strength-weak');
+                strengthText.textContent = 'Weak';
+                strengthText.className = 'text-red-500';
+            } else if (strength <= 4) {
+                strengthBar.classList.add('strength-medium');
+                strengthText.textContent = 'Medium';
+                strengthText.className = 'text-yellow-500';
+            } else {
+                strengthBar.classList.add('strength-strong');
+                strengthText.textContent = 'Strong';
+                strengthText.className = 'text-green-500';
+            }
+        }
+
+        document.getElementById('password').addEventListener('input', (e) => {
+            checkPasswordStrength(e.target.value);
+        });
+
+        function quickLogin(role) {
+            const creds = credentials[role];
+            document.getElementById('email').value = creds.email;
+            document.getElementById('password').value = creds.password;
+            
+            // Select role visually
+            document.querySelectorAll('.role-card').forEach((card, index) => {
+                const roles = ['admin', 'manager', 'cashier'];
+                if (roles[index] === role) {
+                    selectRole(role, card);
+                }
+            });
+            
+            showToast(`Quick login: ${creds.role}`, 'info');
+        }
+
+        function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const btn = document.getElementById('login-btn');
+            
+            if (!email || !password) {
+                showToast('Please fill in all fields', 'error');
+                shakeElement(btn);
+                return;
+            }
+            
+            // Show loading
+            btn.innerHTML = '<div class="loading-spinner"></div>';
+            btn.disabled = true;
+            
+            // Simulate API call
+            setTimeout(() => {
+                // Validate credentials
+                let validUser = null;
+                for (let key in credentials) {
+                    if (credentials[key].email === email && credentials[key].password === password) {
+                        validUser = credentials[key];
+                        break;
+                    }
+                }
+                
+                if (validUser) {
+                    showToast(`Welcome back, ${validUser.name}!`, 'success');
+                    
+                    // Store session
+                    sessionStorage.setItem('buildmart_user', JSON.stringify({
+                        ...validUser,
+                        loginTime: new Date().toISOString(),
+                        method: 'password'
+                    }));
+                    
+                    // Redirect to POS
+                    setTimeout(() => {
+                        window.location.href = 'pos-dashboard.html'; // In real app, this would load the POS
+                        // For demo, we'll show success message
+                        btn.innerHTML = '<i class="fas fa-check"></i> Success!';
+                        btn.classList.remove('btn-primary');
+                        btn.classList.add('bg-green-600');
+                    }, 1000);
+                } else {
+                    showToast('Invalid email or password', 'error');
+                    shakeElement(btn);
+                    btn.innerHTML = '<span>Sign In</span><i class="fas fa-arrow-right"></i>';
+                    btn.disabled = false;
+                }
+            }, 1500);
+        }
+
+        // PIN Login Functions
+        function enterPin(num) {
+            if (pinValue.length < 6) {
+                pinValue += num;
+                updatePinDisplay();
+                
+                if (pinValue.length === 6) {
+                    validatePin();
+                }
+            }
+        }
+
+        function backspacePin() {
+            pinValue = pinValue.slice(0, -1);
+            updatePinDisplay();
+        }
+
+        function clearPin() {
+            pinValue = '';
+            updatePinDisplay();
+        }
+
+        function updatePinDisplay() {
+            for (let i = 1; i <= 6; i++) {
+                const dot = document.getElementById(`pin-${i}`);
+                if (i <= pinValue.length) {
+                    dot.classList.remove('bg-gray-300');
+                    dot.classList.add('bg-blue-600', 'scale-125');
+                } else {
+                    dot.classList.remove('bg-blue-600', 'scale-125');
+                    dot.classList.add('bg-gray-300');
+                }
+            }
+        }
+
+        function validatePin() {
+            showToast('Verifying PIN...', 'info');
+            
+            setTimeout(() => {
+                // Demo PIN validation (123456 for all users)
+                if (pinValue === '123456') {
+                    showToast('PIN Verified! Welcome back.', 'success');
+                    sessionStorage.setItem('buildmart_user', JSON.stringify({
+                        name: 'John Doe',
+                        role: 'Store Manager',
+                        loginTime: new Date().toISOString(),
+                        method: 'pin'
+                    }));
+                    
+                    setTimeout(() => {
+                        window.location.href = 'pos-dashboard.html';
+                    }, 1000);
+                } else {
+                    showToast('Invalid PIN', 'error');
+                    pinValue = '';
+                    updatePinDisplay();
+                    
+                    // Shake animation
+                    document.querySelectorAll('.pin-dot').forEach(dot => {
+                        dot.classList.add('shake');
+                        setTimeout(() => dot.classList.remove('shake'), 500);
+                    });
+                }
+            }, 800);
+        }
+
+        // Biometric Functions
+        function scanFingerprint() {
+            const btn = document.getElementById('fingerprint-btn');
+            const icon = document.getElementById('fingerprint-icon');
+            
+            btn.classList.add('scanning');
+            icon.classList.remove('text-gray-400');
+            icon.classList.add('text-blue-600');
+            
+            showToast('Scanning fingerprint...', 'info');
+            
+            setTimeout(() => {
+                btn.classList.remove('scanning');
+                showToast('Fingerprint recognized! Welcome back.', 'success');
+                
+                sessionStorage.setItem('buildmart_user', JSON.stringify({
+                    name: 'John Doe',
+                    role: 'Store Manager',
+                    loginTime: new Date().toISOString(),
+                    method: 'biometric'
+                }));
+                
+                setTimeout(() => {
+                    window.location.href = 'pos-dashboard.html';
+                }, 1000);
+            }, 2000);
+        }
+
+        function selectBiometricUser(name) {
+            showToast(`Selected: ${name}. Place finger on scanner.`, 'info');
+        }
+
+        // Forgot Password
+        function showForgotPassword() {
+            const modal = document.getElementById('forgot-modal');
+            const content = document.getElementById('forgot-content');
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeForgotPassword() {
+            const modal = document.getElementById('forgot-modal');
+            const content = document.getElementById('forgot-content');
+            
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 300);
+        }
+
+        function sendResetLink() {
+            showToast('Reset link sent to your email!', 'success');
+            closeForgotPassword();
+        }
+
+        // Utility Functions
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toast.className = `toast ${type}`;
+            toastMessage.textContent = message;
+            
+            // Update icon based on type
+            const icon = toast.querySelector('i');
+            icon.className = type === 'success' ? 'fas fa-check-circle' : 
+                           type === 'error' ? 'fas fa-exclamation-circle' : 
+                           'fas fa-info-circle';
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function shakeElement(element) {
+            element.classList.add('shake');
+            setTimeout(() => element.classList.remove('shake'), 500);
+        }
+
+        // Enter key support
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && currentTab === 'password') {
+                login();
+            }
+        });
+
+        // Check for existing session
+        window.addEventListener('load', () => {
+            const existingUser = sessionStorage.getItem('buildmart_user');
+            if (existingUser) {
+                const user = JSON.parse(existingUser);
+                const loginTime = new Date(user.loginTime);
+                const hoursSince = (new Date() - loginTime) / (1000 * 60 * 60);
+                
+                // If session is less than 8 hours old, offer to continue
+                if (hoursSince < 8) {
+                    if (confirm(`Welcome back, ${user.name}! Continue session?`)) {
+                        window.location.href = 'pos-dashboard.html';
+                    } else {
+                        sessionStorage.removeItem('buildmart_user');
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
